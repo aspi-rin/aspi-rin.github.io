@@ -43,13 +43,12 @@ const themeToggleLabel = currentLang === 'zh' ? '切换浅色或深色主题' : 
     <a
       id="language-switcher"
       href={nextUrl}
-      class="theme-icon c-secondary active:scale-96 hover:c-primary"
+      class="theme-icon theme-icon-lang c-secondary active:scale-96 hover:c-primary"
       aria-label={langSwitchLabel}
       title={langSwitchLabel}
     >
       <LanguageSwitcherIcon
         aria-hidden="true"
-        fill="currentColor"
       />
     </a>
   )}
@@ -142,6 +141,9 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', han
   position: relative;
   width: 16px;
   height: 20px;
+}
+.theme-icon-lang {
+  width: 19px;
 }
 .theme-icon::before {
   content: '';
