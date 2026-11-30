@@ -1,43 +1,126 @@
 ---
-import GoBackIcon from '@/assets/icons/go-back.svg';
+import GoBackIcon from '@/assets/icons/go-back.svg'
+import { base } from '@/config'
+import { getLangFromPath } from '@/i18n/lang'
+import { getLocalizedPath } from '@/i18n/path'
+
+const currentLang = getLangFromPath(Astro.url.pathname)
+const homeUrl = getLocalizedPath('/', currentLang)
+const backLabel = currentLang === 'zh' ? '返回' : 'Go back'
 ---
 
-<button
+<a
   id="back-button"
+  href={homeUrl}
+  data-home-url={homeUrl}
+  data-base={base}
   class="hidden"
   lg="absolute left--10 top-3.8 block aspect-square w-4.5 c-secondary/60 transition-colors ease-out hover:c-primary active:scale-90!"
-  type="button"
-  aria-label="Go back"
+  aria-label={backLabel}
 >
   <GoBackIcon
     aria-hidden="true"
     fill="currentColor"
   />
-</button>
+</a>
 
 <!-- Go Back Script >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 <script>
-function handleBackButtonClick(e: MouseEvent) {
-  if (!(e.target instanceof Element)) {
+interface PostTrailWindow extends Window {
+  __blogPostTrail?: string[]
+  __blogBackBound?: boolean
+}
+
+const win = window as PostTrailWindow
+
+function getPostSlug(pathname: string, base: string): string | null {
+  const relative = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname
+  const match = relative.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?posts\/([^/]+)\/?$/)
+  if (!match || match[1] === 'page') {
+    return null
+  }
+  return match[1]
+}
+
+function getBase(): string {
+  return document.getElementById('back-button')?.dataset.base ?? ''
+}
+
+function syncBackButton() {
+  const button = document.getElementById('back-button') as HTMLAnchorElement | null
+  if (!button) {
     return
   }
+  const homeUrl = button.dataset.homeUrl || '/'
+  const trail = win.__blogPostTrail ?? []
+  button.href = trail.length > 0 ? trail[trail.length - 1] : homeUrl
+}
 
-  if (!e.target.closest('#back-button')) {
+function initFromReferrer() {
+  if (win.__blogPostTrail !== undefined) {
     return
   }
-
-  // Navigate back if history exists
-  if (window.history.length > 1) {
-    window.history.back()
+  win.__blogPostTrail = []
+  const base = getBase()
+  const currentSlug = getPostSlug(window.location.pathname, base)
+  if (!currentSlug || !document.referrer) {
     return
   }
-
-  // Fallback to homepage
-  const siteTitleLink = document.getElementById('site-title-link')
-  if (siteTitleLink) {
-    siteTitleLink.click()
+  try {
+    const ref = new URL(document.referrer)
+    if (ref.origin !== window.location.origin) {
+      return
+    }
+    const refSlug = getPostSlug(ref.pathname, base)
+    if (refSlug && refSlug !== currentSlug) {
+      win.__blogPostTrail.push(ref.pathname)
+    }
+  }
+  catch {
+    // Ignore invalid referrer URL
   }
 }
 
-document.addEventListener('click', handleBackButtonClick)
+if (!win.__blogBackBound) {
+  win.__blogBackBound = true
+  initFromReferrer()
+
+  document.addEventListener('astro:before-preparation', (event) => {
+    const { from, to } = event as Event & { from: URL, to: URL }
+    const base = getBase()
+    const fromSlug = getPostSlug(from.pathname, base)
+    const toSlug = getPostSlug(to.pathname, base)
+    const trail = win.__blogPostTrail ?? (win.__blogPostTrail = [])
+
+    if (!toSlug) {
+      // Navigated away from posts (home, archives, tags, etc.)
+      win.__blogPostTrail = []
+      return
+    }
+
+    if (!fromSlug) {
+      // Arrived at a post from a non-post page (home, archives, tags, search)
+      win.__blogPostTrail = []
+      return
+    }
+
+    if (fromSlug === toSlug) {
+      // Language switch on the same post: preserve existing post-to-post trail (empty if arrived from non-post)
+      return
+    }
+
+    // Navigating between two different blog posts
+    if (trail.length > 0 && trail[trail.length - 1] === to.pathname) {
+      // Returning to the previous post via back button
+      trail.pop()
+    }
+    else {
+      trail.push(from.pathname)
+    }
+  })
+
+  document.addEventListener('astro:page-load', syncBackButton)
+}
+
+syncBackButton()
 </script>
