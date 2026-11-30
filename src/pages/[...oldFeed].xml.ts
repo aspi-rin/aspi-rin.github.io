@@ -1,9 +1,12 @@
 import type { APIRoute } from 'astro'
+import type { Language } from '@/i18n/config'
 import { getCollection } from 'astro:content'
 import { Feed } from 'feed'
-import { defaultLocale, themeConfig } from '@/config'
+import { allLocales, defaultLocale, themeConfig } from '@/config'
+import { blogLabels } from '@/i18n/blog'
 import { langMap } from '@/i18n/config'
 import { getLocalizedPath, getPostPath } from '@/i18n/path'
+import { ui } from '@/i18n/ui'
 import { getPosts } from '@/utils/content'
 import { getLegacyPath, getLegacyPostGuidPath, legacyLocales } from '@/utils/legacy'
 import { taxonomySlug, termSlug } from '@/utils/taxonomy'
@@ -19,16 +22,21 @@ interface FeedEntry {
 interface Props {
   entries: FeedEntry[]
   title: string
+  lang: Language
 }
 
 export async function getStaticPaths() {
   const feeds = new Map<string, Props>()
-  const published = await getPosts(defaultLocale)
-  const canonical = new Map(published.map(post => [post.data.abbrlink || post.id, post]))
-  const aboutEntries = await getCollection('about', ({ data }) => data.lang === defaultLocale || data.lang === '')
-  const about = aboutEntries.find(entry => entry.data.lang === defaultLocale) ?? aboutEntries[0]
+  const defaultPublished = await getPosts(defaultLocale)
+  const allAboutEntries = await getCollection('about')
 
   for (const lang of legacyLocales) {
+    const targetLang: Language = allLocales.includes(lang) ? lang : defaultLocale
+    const published = targetLang === defaultLocale ? defaultPublished : await getPosts(targetLang)
+    const canonical = new Map(published.map(post => [post.data.abbrlink || post.id, post]))
+    const about = allAboutEntries.find(entry => entry.data.lang === targetLang)
+      ?? allAboutEntries.find(entry => entry.data.lang === '')
+
     const posts = await getPosts(lang)
     const toEntries = (items: typeof posts): FeedEntry[] => items.flatMap((post) => {
       const slug = post.data.abbrlink || post.id
@@ -36,7 +44,7 @@ export async function getStaticPaths() {
       return entry
         ? [{
             title: entry.data.title,
-            url: getPostPath(slug, defaultLocale),
+            url: getPostPath(slug, targetLang),
             old: getLegacyPostGuidPath(post, lang),
             date: entry.data.published,
             description: entry.data.description,
@@ -45,13 +53,13 @@ export async function getStaticPaths() {
     })
 
     const add = (path: string, entries: FeedEntry[], title = themeConfig.site.title) =>
-      feeds.set(path.slice(1, -4), { entries, title })
+      feeds.set(path.slice(1, -4), { entries, title, lang: targetLang })
     const news = toEntries(posts)
     const postEntries = [...news]
     if (about) {
       news.push({
         title: about.data.title,
-        url: getLocalizedPath('/about/', defaultLocale),
+        url: getLocalizedPath('/about/', targetLang),
         old: getLegacyPath(lang, '/about/'),
         date: about.data.date,
       })
@@ -71,9 +79,9 @@ export async function getStaticPaths() {
         const selected = posts.filter(post => post.data[field].includes(term))
         const slug = taxonomySlug(term)
         const label = canonicalTerms.get(slug)
-        const section = field === 'categories' ? '分类' : '标签'
+        const section = field === 'categories' ? blogLabels(targetLang).categories : ui[targetLang].tags
         const old = getLegacyPath(lang, `/${field}/${termSlug(term)}/`)
-        const url = getLocalizedPath(label ? `/${field}/${slug}/` : `/${field}/`, defaultLocale)
+        const url = getLocalizedPath(label ? `/${field}/${slug}/` : `/${field}/`, targetLang)
         index.push({ title: label || section, url, old, date: selected[0].data.published })
         add(`${old}index.xml`, toEntries(selected), label || section)
       }
@@ -84,14 +92,14 @@ export async function getStaticPaths() {
 }
 
 export const GET: APIRoute<Props> = ({ props, url, site }) => {
-  const { entries, title } = props
+  const { entries, title, lang } = props
   const absolute = (route: string) => new URL(route, site ?? url).href
-  const home = absolute(getLocalizedPath('/', defaultLocale))
+  const home = absolute(getLocalizedPath('/', lang))
   const feed = new Feed({
     title,
     id: home,
     link: home,
-    language: langMap[defaultLocale][0],
+    language: langMap[lang][0],
     copyright: 'Aspi-Rin',
     feedLinks: { rss: absolute(url.pathname) },
   })

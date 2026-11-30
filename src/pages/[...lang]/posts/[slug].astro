@@ -40,7 +40,9 @@ export async function getStaticPaths() {
     }
 
     if (lang) {
-      langSet.add(lang as Language)
+      if (allLocales.includes(lang as Language)) {
+        langSet.add(lang as Language)
+      }
     }
     else {
       allLocales.forEach(locale => langSet.add(locale))

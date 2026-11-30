@@ -4,6 +4,7 @@ import type { Post } from '@/types'
 import { getCollection, render } from 'astro:content'
 import { defaultLocale } from '@/config'
 import { memoize } from '@/utils/cache'
+import { taxonomySlug } from '@/utils/taxonomy'
 
 const metaCache = new Map<string, { minutes: number }>()
 
@@ -166,17 +167,34 @@ export const getPostsByYear = memoize(_getPostsByYear)
  */
 async function _getPostsGroupByTags(lang?: Language) {
   const posts = await getPosts(lang)
-  const tagMap = new Map<string, Post[]>()
+  const slugGroups = new Map<string, { labels: Map<string, number>, posts: Post[] }>()
 
   posts.forEach((post: Post) => {
+    const seenSlugs = new Set<string>()
     post.data.tags?.forEach((tag: string) => {
-      let tagPosts = tagMap.get(tag)
-      if (!tagPosts) {
-        tagPosts = []
-        tagMap.set(tag, tagPosts)
+      const slug = taxonomySlug(tag)
+      let group = slugGroups.get(slug)
+      if (!group) {
+        group = { labels: new Map(), posts: [] }
+        slugGroups.set(slug, group)
       }
-      tagPosts.push(post)
+      group.labels.set(tag, (group.labels.get(tag) ?? 0) + 1)
+      if (!seenSlugs.has(slug)) {
+        seenSlugs.add(slug)
+        group.posts.push(post)
+      }
     })
+  })
+
+  const tagMap = new Map<string, Post[]>()
+  slugGroups.forEach((group, slug) => {
+    const preferredLabel = [...group.labels.entries()]
+      .sort((a, b) => {
+        const aExact = Number(a[0].toLowerCase().replace(/\s+/g, '-') === slug)
+        const bExact = Number(b[0].toLowerCase().replace(/\s+/g, '-') === slug)
+        return bExact - aExact || b[1] - a[1]
+      })[0][0]
+    tagMap.set(preferredLabel, group.posts)
   })
 
   return tagMap

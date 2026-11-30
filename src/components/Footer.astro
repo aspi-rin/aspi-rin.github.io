@@ -1,6 +1,9 @@
 ---
-import { base, themeConfig } from '@/config'
+import { themeConfig } from '@/config'
+import { getLangFromPath } from '@/i18n/lang'
+import { getLocalizedPath } from '@/i18n/path'
 
+const currentLang = getLangFromPath(Astro.url.pathname)
 const { author } = themeConfig.site
 const { links, startYear } = themeConfig.footer
 
@@ -16,7 +19,7 @@ const socialLinks = links.map(({ name, url }) => {
   if (isRSS) {
     return {
       name,
-      href: `${base}${url}`,
+      href: getLocalizedPath(url, currentLang).slice(0, -1),
       target: '_blank',
       rel: 'noopener noreferrer',
     }

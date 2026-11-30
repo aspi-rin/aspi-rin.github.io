@@ -6,7 +6,7 @@ export function getLanguagePrefix(lang: Language): string {
 }
 
 export function getLangRouteParam(lang: Language): string | undefined {
-  return allLocales.length > 1 ? getLanguagePrefix(lang) : undefined
+  return lang === defaultLocale ? undefined : getLanguagePrefix(lang)
 }
 
 export function getLangFromPath(path: string): Language {
@@ -18,4 +18,9 @@ export function getPathWithinLocale(path: string) {
   const relative = path.slice(base.length)
   const [, prefix, ...rest] = relative.split('/')
   return allLocales.some(lang => getLangRouteParam(lang) === prefix) ? `/${rest.join('/')}` : relative
+}
+
+export function getNextGlobalLang(currentLang: Language): Language {
+  const currentIndex = allLocales.indexOf(currentLang)
+  return allLocales[(currentIndex + 1) % allLocales.length]
 }
