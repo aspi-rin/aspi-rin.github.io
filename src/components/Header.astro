@@ -1,5 +1,6 @@
 ---
-import { themeConfig } from '@/config'
+import { defaultLocale, themeConfig } from '@/config'
+import { langMap } from '@/i18n/config'
 import { ui } from '@/i18n/ui'
 import { getPageInfo } from '@/utils/page'
 
@@ -9,12 +10,14 @@ const { title, subtitle, i18nTitle } = themeConfig.site
 const currentUI = ui[currentLang as keyof typeof ui] ?? {}
 const headerTitle = i18nTitle ? currentUI.title : title
 const headerSubtitle = i18nTitle ? currentUI.subtitle : subtitle
+const headerLang = i18nTitle ? undefined : langMap[defaultLocale][0]
 
 const TitleTag = isPost ? 'h2' : 'h1'
 const SubtitleTag = isPost ? 'div' : 'h2'
 ---
 
 <header
+  lang={headerLang}
   class:list={[
     'lg:(uno-desktop-column top-20) cjk:tracking-wide',
     isPost
