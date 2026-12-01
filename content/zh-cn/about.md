@@ -4,21 +4,15 @@ title: "关于"
 layout: "about"
 # summary: "关于本站"
 date: 2024-01-01T00:00:00+08:00
-links:
-  - name: "Astro 文档"
-    url: "https://docs.astro.build/"
-    icon: "https://astro.build/favicon.ico"
-    description: "Astro 网页框架的官方文档"
-  
-  - name: "Tailwind CSS"
-    url: "https://tailwindcss.com/"
-    icon: "https://tailwindcss.com/favicon.ico"
-    description: "实用优先的 CSS 框架"
-  
-  - name: "GitHub"
-    url: "https://github.com/"
-    icon: "https://github.com/fluidicon.png"
-    description: "全球最大的代码托管平台"
 ---
 
-Nothing for now, just a simple blog.
+你好，我是 Aspi-Rin，欢迎来到「邪神ちゃん Blog」，基于 Astro 和我自己从 Retypeset 魔改的 ReRetypeset 搭建。文章以中文为主，大部分原创技术文和游记会同步提供英文版，推理书评和译文就只留中文了。
+
+之前在华为工作了快 7 年，深圳 -> 俄罗斯 -> 日本，现在在东京一家小型的 Startup 做 AI Engineer。
+
+工作之外，大部分时间都在按着自己的兴趣随波逐流：
+
+- 攀岩：从 2026 年 6 月开始，坚持每周 2 次以上室内抱石
+- 推理小说与轻小说：大多数是日系新本格推理和轻小说（西尾维新、早坂吝、白井智之、北山猛邦…），最近开始读完书之后写一点简短的剧情复述，涉及核心诡计和结局的部分都会老老实实折叠起来
+- 音乐：自上次搬家之后开始买一些黑胶和 CD
+- 摄影：有几台小众相机，但最近出门直奔攀岩馆
