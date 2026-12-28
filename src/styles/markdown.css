@@ -299,6 +299,12 @@ html.dark .heti :where(u) {
   outline: 1px solid oklch(0 0 0 / 0.1);
   outline-offset: -1px;
 }
+.heti .full-width-images > .article-image .image-trigger,
+.heti .full-width-images > .article-image .image-trigger img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
 .dark .heti .image-trigger img {
   outline-color: oklch(1 0 0 / 0.1);
 }

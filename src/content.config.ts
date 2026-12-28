@@ -40,6 +40,7 @@ const posts = defineCollection({
     showLicense: z.boolean().default(true),
     // Advanced
     draft: z.boolean().optional().default(false),
+    fullWidthImages: z.boolean().default(false),
     pin: z.number().int().min(0).max(99).optional().default(0),
     toc: z.boolean().optional().default(themeConfig.global.toc),
     lang: z.enum(['', ...contentLanguages]).optional().default(''),

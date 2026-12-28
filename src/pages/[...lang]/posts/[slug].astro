@@ -130,7 +130,7 @@ const { Content, remarkPluginFrontmatter } = await render(post)
     )}
     {/* {post.data.toc && <TOC headings={headings} />} */}
     <!-- Content -->
-    <div id="post-content">
+    <div id="post-content" class:list={{ 'full-width-images': post.data.fullWidthImages }}>
       <Content />
       <!-- Copyright -->
       {post.data.showLicense && (
